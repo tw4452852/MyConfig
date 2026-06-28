@@ -1,8 +1,5 @@
 #!/bin/sh
 
-command -v Watch >/dev/null 2>&1 || \
- { echo "install Watch"; GO111MODULE=on go install 9fans.net/go/acme/Watch@latest || exit 1; }
-
 BROWSER=qutebrowser
 Font=/mnt/font/WenQuanYiMicroHei/11a/font
 font=/mnt/font/LucidaGrande/12a/font
