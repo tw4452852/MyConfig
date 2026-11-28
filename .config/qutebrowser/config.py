@@ -4,7 +4,7 @@ c.tabs.select_on_remove = "last-used"
 c.tabs.background = False
 c.tabs.position = "bottom"
 
-config.bind(',k', 'spawn --userscript qute-pass-with-fallback --dmenu-invocation="fuzzel --dmenu"')
+config.bind(',k', 'spawn --userscript qute-pass-with-fallback --dmenu-invocation="gt -p fzf"')
 config.bind('aa', 'spawn gt def {primary}')
 config.bind('<Ctrl-n>', 'completion-item-focus next', mode='command')
 config.bind('<Ctrl-p>', 'completion-item-focus prev', mode='command')
