@@ -1,0 +1,22 @@
+#!/usr/bin/env janet
+
+(import spork)
+(use spork/sh-dsl)
+
+(defn main
+  [self &opt branch platform]
+  (default branch "master")
+  (default platform (string "x86_64-" (os/which)))
+
+  (def download_dir "/home/tw/d/zig/")
+  (spork/sh/create-dirs download_dir)
+
+  (def index_json_url "https://ziglang.org/download/index.json")
+  (def index (spork/json/decode ($< curl -sS ,index_json_url)))
+  (def tar_url (get-in index [branch platform "tarball"]))
+  (print "Download Zig from " tar_url)
+  (def tar_filename ($<_ curl --skip-existing -LO --output-dir ,download_dir -w "%{filename_effective}" ,tar_url))
+  (print "Extracting " tar_filename)
+  (def dir (-> (spork/path/basename tar_filename) (string/slice 0 (- -1 (length ".tar.xz")))))
+  ($ tar -C ,download_dir --one-top-level -xf ,tar_filename)
+  ($ ln -sfv ,(string download_dir dir "/zig") ,(or (spork/sh/which "zig") "/home/tw/MyRoot/bin/zig")))
