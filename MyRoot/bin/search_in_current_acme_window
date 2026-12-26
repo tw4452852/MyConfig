@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+line=`9p read acme/$winid/body | grep . -n | fzf +m | cut -d: -f1`
+
+if [ -n "$line" ]; then
+  printf "%s" "$line" | 9p write acme/$winid/addr
+  printf "dot=addr" | 9p write acme/$winid/ctl
+  printf "show" | 9p write acme/$winid/ctl
+fi
