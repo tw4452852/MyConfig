@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+f=`9p read acme/index | awk '{print $6}'| fzf`
+
+if [ -d "$f" ]; then
+  f -d "$f"
+else
+  B "$f:1"
+fi
