@@ -17,7 +17,7 @@ $usage"
 cmd=kak
 9p ls acme &>/dev/null && cmd=B
 
-fzf --with-shell "bash -c" --walker=file,follow \
+cd "$d" && fzf --with-shell "bash -c" --walker=file,follow \
 --header "$header" -d ':' --ghost="$ghost" \
 --border bottom --color=label:black \
 --bind "load:transform-border-label:[ -n {2} ] && printf \"%s +%d %s\" ${cmd} {2} {1} || printf \"%s %s\" ${cmd} {1}" \
