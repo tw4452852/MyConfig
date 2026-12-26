@@ -1,25 +1,29 @@
-#!/usr/bin/env elvish
+#!/usr/bin/env bash
 
-use flag
+# Defaults
+usage="<a-enter>:open selected|<enter>:open selected and exit|<c-r>:reload|<a-r>:run query|<up>:previous query"
+ghost=${FZF_GHOST:-}
 
-fn main {|&d="."|
-  tmp pwd = $d
-  var usage = "<a-enter>:open selected|<enter>:open selected and exit|<c-r>:reload|<a-r>:run query|<up>:previous query"
-  var ghost = ''
-  if (has-env FZF_GHOST) {
-    set ghost = $E:FZF_GHOST
-  }
- 
-  fzf --with-shell 'elvish -c' --walker=file,follow ^
-    --header $pwd"\n"$usage -d ':' --ghost=$ghost ^
-    --border bottom --color=label:black ^
-    --bind 'load:transform-border-label:if (!= (count {2}) 0) { echo B {1}:{2} } else { echo B {1} }' ^
-    --bind 'focus:transform-border-label:if (!= (count {2}) 0) { echo B {1}:{2} } else { echo B {1} }' ^
-    --bind 'ctrl-r:reload(fd --no-ignore)+transform-header(printf "%s\n%s" $pwd "'$usage'")'+clear-query ^
-    --bind 'alt-r:reload(eval {q})+transform-header(printf "%s %s\n%s" {q} $pwd "'$usage'")+transform-ghost(print {q})+clear-query' ^
-    --bind 'up:transform-query(print $E:FZF_GHOST)' ^
-    --bind 'enter:become(eval $E:FZF_BORDER_LABEL)' ^
-    --bind 'alt-enter:execute(eval $E:FZF_BORDER_LABEL)'
-}
+d="."
+while getopts "d:" opt; do
+ case $opt in
+   d) d="$OPTARG" ;;
+ esac
+done
 
-try { flag:call $main~ $args } catch { nop }
+header="$(realpath d)
+$usage"
+
+cmd=kak
+9p ls acme &>/dev/null && cmd=B
+
+fzf --with-shell "bash -c" --walker=file,follow \
+--header "$header" -d ':' --ghost="$ghost" \
+--border bottom --color=label:black \
+--bind "load:transform-border-label:[ -n {2} ] && printf \"%s +%d %s\" ${cmd} {2} {1} || printf \"%s %s\" ${cmd} {1}" \
+--bind "focus:transform-border-label:[ -n {2} ] && printf \"%s +%d %s\" ${cmd} {2} {1} || printf \"%s %s\" ${cmd} {1}" \
+--bind "ctrl-r:reload(fd --no-ignore)+transform-header(printf \"%s\" \"${header}\")+clear-query" \
+--bind "alt-r:reload(eval {q})+transform-header(printf \"%s %s\" {q} \"${header}\")+transform-ghost(printf {q})+clear-query" \
+--bind 'up:transform-query(printf "$FZF_GHOST")' \
+--bind 'enter:become(eval $FZF_BORDER_LABEL)' \
+--bind 'alt-enter:execute(eval $FZF_BORDER_LABEL)'
