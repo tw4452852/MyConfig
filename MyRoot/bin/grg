@@ -1,29 +1,5 @@
-#!/usr/bin/env elvish
+#!/usr/bin/env bash
 
-use str
-
-var pattern
-if (> (count $args) 0) {
-  set pattern = (str:join ' ' $args)
-} else {
-  set pattern = (slurp)
-}
-var cmd = 'rg --no-ignore -e "'$pattern'" -w'
-
-var dir
-try {
-  set dir = (git rev-parse --show-toplevel 2>/dev/null)
-  if (==s $dir $E:HOME) {
-    set dir = $pwd
-  }
-} catch {
-  set dir = $pwd
-}
-
-fn _main {|dir cmd|
-  tmp E:FZF_GHOST = $cmd
-
-  gt sh -c $cmd" | f || exit 0"
-}
-
-_main $dir $cmd
+pattern=`cat` # drain stdin
+cmd="rg --no-ignore -e \"$pattern\" -w"
+FZF_GHOST="$cmd" gt sh -c "$cmd | f || exit 0"
